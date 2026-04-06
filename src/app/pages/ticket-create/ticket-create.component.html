@@ -1,0 +1,88 @@
+<!-- ticket-create.component.html -->
+
+<div class="page-wrapper">
+
+  <div style="max-width: 600px;">
+
+    <div style="margin-bottom: 1.5rem;">
+      <h1>Nuevo Ticket</h1>
+      <p class="text-muted">Describe el problema o solicitud que necesitas atender.</p>
+    </div>
+
+    @if (errorMessage) {
+      <div class="alert alert-error">{{ errorMessage }}</div>
+    }
+
+    <div class="card">
+      <form [formGroup]="ticketForm" (ngSubmit)="onSubmit()">
+
+        <!-- Campo: Titulo -->
+        <div class="form-group">
+          <label for="title">Titulo <span style="color: #ef4444;">*</span></label>
+          <input
+            type="text"
+            id="title"
+            formControlName="title"
+            class="form-control"
+            [class.is-invalid]="titleControl?.invalid && titleControl?.touched"
+            placeholder="Ej: Error al iniciar sesion en el sistema"
+          />
+          @if (titleControl?.touched && titleControl?.errors) {
+            <div class="error-msg">
+              @if (titleControl?.errors?.['required']) { El titulo es obligatorio }
+              @if (titleControl?.errors?.['minlength']) { Minimo 5 caracteres }
+              @if (titleControl?.errors?.['maxlength']) { Maximo 100 caracteres }
+            </div>
+          }
+        </div>
+
+        <!-- Campo: Descripcion -->
+        <div class="form-group">
+          <label for="description">Descripcion <span style="color: #ef4444;">*</span></label>
+          <textarea
+            id="description"
+            formControlName="description"
+            class="form-control"
+            [class.is-invalid]="descriptionControl?.invalid && descriptionControl?.touched"
+            placeholder="Describe detalladamente el problema: cuándo ocurrió, qué intentaste hacer, qué mensaje de error viste..."
+            rows="5"
+          ></textarea>
+          @if (descriptionControl?.touched && descriptionControl?.errors) {
+            <div class="error-msg">
+              @if (descriptionControl?.errors?.['required']) { La descripcion es obligatoria }
+              @if (descriptionControl?.errors?.['minlength']) { Minimo 10 caracteres }
+            </div>
+          }
+        </div>
+
+        <!-- Campo: Prioridad -->
+        <div class="form-group">
+          <label for="priority">Prioridad</label>
+          <select
+            id="priority"
+            formControlName="priority"
+            class="form-control"
+          >
+            <!-- Las opciones usan los valores del enum Priority -->
+            <option [value]="Priority.LOW">Baja — No urgente, puede esperar</option>
+            <option [value]="Priority.MEDIUM">Media — Requiere atencion pronto</option>
+            <option [value]="Priority.HIGH">Alta — Urgente, afecta mi trabajo</option>
+          </select>
+        </div>
+
+        <!-- Acciones del formulario -->
+        <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem;">
+          <button type="submit" class="btn btn-primary" [disabled]="isLoading">
+            {{ isLoading ? 'Creando...' : 'Crear Ticket' }}
+          </button>
+          <!-- routerLink como atributo en un elemento no-anchor requiere RouterLink importado -->
+          <a routerLink="/tickets" class="btn btn-secondary">
+            Cancelar
+          </a>
+        </div>
+
+      </form>
+    </div>
+
+  </div>
+</div>

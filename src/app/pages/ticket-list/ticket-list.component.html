@@ -1,0 +1,133 @@
+<!-- ticket-list.component.html -->
+
+<div class="page-wrapper">
+
+  <div class="card-header" style="margin-bottom: 1.5rem;">
+    <h1>Mis Tickets</h1>
+    <a routerLink="/tickets/new" class="btn btn-primary">
+      + Nuevo Ticket
+    </a>
+  </div>
+
+  <!-- Estado de carga -->
+  @if (isLoading) {
+    <div class="loading-wrapper">
+      <div class="spinner"></div>
+      <p>Cargando tickets...</p>
+    </div>
+  }
+
+  <!-- Estado de error -->
+  @if (errorMessage) {
+    <div class="alert alert-error">
+      {{ errorMessage }}
+      <button class="btn btn-secondary btn-sm" (click)="loadTickets()" style="margin-left: 1rem;">
+        Reintentar
+      </button>
+    </div>
+  }
+
+  <!-- Lista de tickets -->
+  @if (!isLoading && !errorMessage) {
+
+    <!-- Estado vacío — cuando el usuario no tiene tickets aun -->
+    @if (tickets.length === 0) {
+      <div class="empty-state">
+        <p>No tienes tickets aun.</p>
+        <a routerLink="/tickets/new" class="btn btn-primary">
+          Crear mi primer ticket
+        </a>
+      </div>
+    }
+
+    <!-- Tabla de tickets -->
+    @if (tickets.length > 0) {
+      <div class="card" style="padding: 0; overflow: hidden;">
+        <table class="tickets-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Titulo</th>
+              <th>Estado</th>
+              <th>Prioridad</th>
+              <th>Fecha</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- @for es la nueva sintaxis de Angular 17+ para bucles -->
+            <!-- track ticket.id ayuda a Angular a identificar cada elemento para re-renderizado eficiente -->
+            @for (ticket of tickets; track ticket.id) {
+              <tr>
+                <td class="text-muted">{{ ticket.id }}</td>
+
+                <td>
+                  <!-- Link al detalle del ticket -->
+                  <a
+                    [routerLink]="['/tickets', ticket.id]"
+                    style="color: #2563eb; text-decoration: none; font-weight: 500;"
+                  >
+                    {{ ticket.title }}
+                  </a>
+                </td>
+
+                <td>
+                  <!-- [class.chip-open] agrega la clase si ticket.status === 'OPEN' -->
+                  <span
+                    class="chip"
+                    [class.chip-open]="ticket.status === 'OPEN'"
+                    [class.chip-progress]="ticket.status === 'IN_PROGRESS'"
+                    [class.chip-closed]="ticket.status === 'CLOSED'"
+                  >
+                    {{ getStatusLabel(ticket.status) }}
+                  </span>
+                </td>
+
+                <td>
+                  <span
+                    class="chip"
+                    [class.chip-low]="ticket.priority === 'LOW'"
+                    [class.chip-medium]="ticket.priority === 'MEDIUM'"
+                    [class.chip-high]="ticket.priority === 'HIGH'"
+                  >
+                    {{ getPriorityLabel(ticket.priority) }}
+                  </span>
+                </td>
+
+                <td class="text-muted">
+                  <!-- date pipe formatea la fecha — viene de CommonModule -->
+                  {{ ticket.createdAt | date:'dd/MM/yyyy' }}
+                </td>
+
+                <td>
+                  <div class="table-actions">
+                    <a [routerLink]="['/tickets', ticket.id]" class="btn btn-secondary btn-sm">
+                      Ver
+                    </a>
+                    <a [routerLink]="['/tickets', ticket.id, 'edit']" class="btn btn-secondary btn-sm">
+                      Editar
+                    </a>
+                    <!-- [disabled] deshabilita el botón mientras se procesa la eliminacion -->
+                    <button
+                      class="btn btn-danger btn-sm"
+                      [disabled]="deletingId === ticket.id"
+                      (click)="deleteTicket(ticket.id)"
+                    >
+                      {{ deletingId === ticket.id ? '...' : 'Eliminar' }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <p class="text-muted" style="margin-top: 0.75rem; font-size: 0.8rem;">
+        Total: {{ tickets.length }} ticket{{ tickets.length !== 1 ? 's' : '' }}
+      </p>
+    }
+
+  }
+
+</div>

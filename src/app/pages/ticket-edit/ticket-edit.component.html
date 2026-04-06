@@ -1,0 +1,104 @@
+<!-- ticket-edit.component.html -->
+
+<div class="page-wrapper">
+  <div style="max-width: 600px;">
+
+    <!-- Estado de carga del ticket existente -->
+    @if (isLoading) {
+      <div class="loading-wrapper">
+        <div class="spinner"></div>
+        <p>Cargando ticket...</p>
+      </div>
+    }
+
+    @if (errorMessage && !isSaving) {
+      <div class="alert alert-error">
+        {{ errorMessage }}
+        <a routerLink="/tickets" class="btn btn-secondary btn-sm" style="margin-left: 1rem;">
+          Volver a la lista
+        </a>
+      </div>
+    }
+
+    @if (!isLoading) {
+      <div style="margin-bottom: 1.5rem;">
+        <h1>Editar Ticket #{{ ticketId }}</h1>
+        <p class="text-muted">Modifica los campos que necesites actualizar.</p>
+      </div>
+
+      <div class="card">
+        <form [formGroup]="ticketForm" (ngSubmit)="onSubmit()">
+
+          <!-- Campo: Titulo -->
+          <div class="form-group">
+            <label for="title">Titulo <span style="color: #ef4444;">*</span></label>
+            <input
+              type="text"
+              id="title"
+              formControlName="title"
+              class="form-control"
+              [class.is-invalid]="titleControl?.invalid && titleControl?.touched"
+            />
+            @if (titleControl?.touched && titleControl?.errors) {
+              <div class="error-msg">
+                @if (titleControl?.errors?.['required']) { El titulo es obligatorio }
+                @if (titleControl?.errors?.['minlength']) { Minimo 5 caracteres }
+                @if (titleControl?.errors?.['maxlength']) { Maximo 100 caracteres }
+              </div>
+            }
+          </div>
+
+          <!-- Campo: Descripcion -->
+          <div class="form-group">
+            <label for="description">Descripcion <span style="color: #ef4444;">*</span></label>
+            <textarea
+              id="description"
+              formControlName="description"
+              class="form-control"
+              [class.is-invalid]="descriptionControl?.invalid && descriptionControl?.touched"
+              rows="5"
+            ></textarea>
+            @if (descriptionControl?.touched && descriptionControl?.errors) {
+              <div class="error-msg">
+                @if (descriptionControl?.errors?.['required']) { La descripcion es obligatoria }
+                @if (descriptionControl?.errors?.['minlength']) { Minimo 10 caracteres }
+              </div>
+            }
+          </div>
+
+          <!-- Campo: Prioridad -->
+          <div class="form-group">
+            <label for="priority">Prioridad</label>
+            <select id="priority" formControlName="priority" class="form-control">
+              <option [value]="Priority.LOW">Baja</option>
+              <option [value]="Priority.MEDIUM">Media</option>
+              <option [value]="Priority.HIGH">Alta</option>
+            </select>
+          </div>
+
+          <!-- Campo: Estado — solo disponible al editar, no al crear -->
+          <div class="form-group">
+            <label for="status">Estado</label>
+            <select id="status" formControlName="status" class="form-control">
+              <option [value]="TicketStatus.OPEN">Abierto</option>
+              <option [value]="TicketStatus.IN_PROGRESS">En Progreso</option>
+              <option [value]="TicketStatus.CLOSED">Cerrado</option>
+            </select>
+          </div>
+
+          <!-- Acciones -->
+          <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem;">
+            <button type="submit" class="btn btn-primary" [disabled]="isSaving">
+              {{ isSaving ? 'Guardando...' : 'Guardar Cambios' }}
+            </button>
+            <a [routerLink]="['/tickets', ticketId]" class="btn btn-secondary">
+              Cancelar
+            </a>
+          </div>
+
+        </form>
+      </div>
+    }
+
+  </div>
+</div>

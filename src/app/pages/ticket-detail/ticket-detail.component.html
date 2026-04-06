@@ -1,0 +1,109 @@
+<!-- ticket-detail.component.html -->
+
+<div class="page-wrapper">
+
+  <!-- Estado de carga -->
+  @if (isLoading) {
+    <div class="loading-wrapper">
+      <div class="spinner"></div>
+      <p>Cargando ticket...</p>
+    </div>
+  }
+
+  <!-- Estado de error -->
+  @if (errorMessage && !isLoading) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+    <a routerLink="/tickets" class="btn btn-secondary">Volver a la lista</a>
+  }
+
+  <!-- Detalle del ticket -->
+  @if (ticket && !isLoading) {
+    <div style="max-width: 700px;">
+
+      <!-- Cabecera con ID y acciones -->
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <p class="text-muted" style="margin-bottom: 0.25rem;">Ticket #{{ ticket.id }}</p>
+          <h1>{{ ticket.title }}</h1>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem;">
+          <a [routerLink]="['/tickets', ticket.id, 'edit']" class="btn btn-primary">
+            Editar
+          </a>
+          <a routerLink="/tickets" class="btn btn-secondary">
+            Volver
+          </a>
+        </div>
+      </div>
+
+      <!-- Tarjeta principal del ticket -->
+      <div class="card">
+
+        <!-- Grid de metadatos del ticket -->
+        <div class="ticket-detail-grid">
+
+          <div class="detail-field">
+            <span class="detail-label">Estado</span>
+            <span
+              class="chip"
+              [class.chip-open]="ticket.status === 'OPEN'"
+              [class.chip-progress]="ticket.status === 'IN_PROGRESS'"
+              [class.chip-closed]="ticket.status === 'CLOSED'"
+            >
+              {{ getStatusLabel(ticket.status) }}
+            </span>
+          </div>
+
+          <div class="detail-field">
+            <span class="detail-label">Prioridad</span>
+            <span
+              class="chip"
+              [class.chip-low]="ticket.priority === 'LOW'"
+              [class.chip-medium]="ticket.priority === 'MEDIUM'"
+              [class.chip-high]="ticket.priority === 'HIGH'"
+            >
+              {{ getPriorityLabel(ticket.priority) }}
+            </span>
+          </div>
+
+          <div class="detail-field">
+            <span class="detail-label">Creado el</span>
+            <!-- El pipe 'date' formatea fechas. 'dd/MM/yyyy HH:mm' es dia/mes/año hora:minutos -->
+            <span class="detail-value">{{ ticket.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+
+          <div class="detail-field">
+            <span class="detail-label">Ultima actualizacion</span>
+            <span class="detail-value">{{ ticket.updatedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+
+        </div>
+
+        <!-- Descripcion completa del ticket -->
+        <div style="margin-top: 1.5rem;">
+          <span class="detail-label">Descripcion</span>
+          <div class="description-block">
+            {{ ticket.description }}
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Acciones al final de la pagina -->
+      <div class="page-actions">
+        <a [routerLink]="['/tickets', ticket.id, 'edit']" class="btn btn-primary">
+          Editar este ticket
+        </a>
+        <a routerLink="/tickets" class="btn btn-secondary">
+          Ver todos mis tickets
+        </a>
+        <a routerLink="/tickets/new" class="btn btn-secondary">
+          Crear nuevo ticket
+        </a>
+      </div>
+
+    </div>
+  }
+
+</div>

@@ -1,0 +1,29 @@
+<!-- navbar.component.html -->
+<!-- La navbar usa las clases de styles.css global -->
+
+<nav class="navbar">
+  <!-- Logo / nombre de la app — navega al dashboard al hacer click -->
+  <a routerLink="/dashboard" class="navbar-brand">
+    Help Desk
+  </a>
+
+  <div class="navbar-links">
+    <!-- routerLinkActive agrega la clase "active" cuando la ruta está activa -->
+    <!-- Esto permite aplicar estilos CSS al link de la página actual -->
+    <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+    <a routerLink="/tickets" routerLinkActive="active">Mis Tickets</a>
+    <a routerLink="/tickets/new" routerLinkActive="active">Nuevo Ticket</a>
+
+    <!-- Separador visual entre los links y los datos del usuario -->
+    <span class="navbar-user">
+      <!-- authService.currentUser() llama al signal y devuelve el User o null -->
+      <!-- Usamos ?. (optional chaining) porque currentUser puede ser null -->
+      Hola, {{ authService.currentUser()?.name }}
+    </span>
+
+    <!-- Botón de logout — llama al método del componente, no del servicio directamente -->
+    <button class="btn btn-secondary btn-sm" (click)="logout()">
+      Salir
+    </button>
+  </div>
+</nav>
